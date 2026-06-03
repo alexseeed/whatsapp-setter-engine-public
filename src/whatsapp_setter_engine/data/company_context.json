@@ -1,0 +1,10 @@
+{
+  "who_we_are": "Example Agency is a fictional service business used for local development and tests.",
+  "what_we_do": "Demo outreach operations, CRM synchronization, scheduling support, and policy-guarded assistant replies.",
+  "booking_offer": "A fictional 30-minute discovery call used as an example booking flow.",
+  "top_case_studies": [
+    "Demo Client A: improved response handling with clear handoff rules",
+    "Demo Client B: reduced duplicate outreach through state tracking"
+  ],
+  "tone": "Brief, respectful, specific, and pressure-free."
+}

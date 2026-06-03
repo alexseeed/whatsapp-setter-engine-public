@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setter · Dashboard</title>
+<script>
+  (() => {
+    const storageKey = "setter-theme";
+    const getSystemTheme = () =>
+      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try {
+      const savedTheme = localStorage.getItem(storageKey);
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark" ? savedTheme : getSystemTheme();
+    } catch (error) {
+      document.documentElement.dataset.theme = getSystemTheme();
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — Premium SaaS, inspired by Linear / Vercel / Raycast
+   ============================================================ */
+:root {
+  /* Neutrals — cool graphite */
+  --n-0:   #0A0A0B;
+  --n-50:  #0F0F11;
+  --n-100: #141418;
+  --n-150: #1A1A1F;
+  --n-200: #222228;
+  --n-300: #2D2D35;
+  --n-400: #3A3A44;
+  --n-500: #5A5A66;
+  --n-600: #8A8A96;
+  --n-700: #B0B0BB;
+  --n-800: #D6D6DD;
+  --n-900: #F5F5F7;
+
+  /* Accent — Brand Blue (Signature) */
+  --a-300: #6FA0FF;
+  --a-400: #4B8AFF;
+  --a-500: #2D6EF5;
+  --a-600: #1E56D1;
+  --a-700: #1742A8;
+  --a-glow: rgba(75,138,255,0.16);
+  --a-contrast: #FFFFFF;
+
+  /* Semantic */
+  --ok:    #3FBF8F;
+  --ok-bg: rgba(63,191,143,0.12);
+  --warn:  #F5B544;
+  --warn-bg: rgba(245,181,68,0.12);
+  --err:   #F06360;
+  --err-bg: rgba(240,99,96,0.12);
+  --info:  #4B8AFF;
+  --info-bg: rgba(75,138,255,0.12);
+
+  /* Surfaces — dark default */
+  --bg:        var(--n-0);
+  --bg-panel:  var(--n-100);
+  --bg-raised: var(--n-150);
+  --bg-hover:  var(--n-200);
+  --border:    rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.10);
+  --text:      var(--n-900);
+  --text-dim:  var(--n-700);
+  --text-mute: var(--n-500);
+  --text-faint:var(--n-400);
+  --scroll-thumb: var(--n-300);
+  --scroll-thumb-hover: var(--n-400);
+  --msg-out-bg: var(--n-800);
+  --msg-out-text: var(--n-0);
+  --shimmer: rgba(255,255,255,0.04);
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
+  /* Shadow & glow (dark) */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.2);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,0.45), 0 4px 12px rgba(0,0,0,0.25);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radius scale */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+}
+
+/* ── LIGHT THEME ─────────────────────────────────────────────
+   Clean paper-white surfaces with subtle cool tint.
+   ──────────────────────────────────────────────────────────── */
+:root[data-theme="light"] {
+  --bg:        #FAFAFB;
+  --bg-panel:  #FFFFFF;
+  --bg-raised: #F4F5F7;
+  --bg-hover:  #EEEFF2;
+  --border:    rgba(15,23,42,0.07);
+  --border-strong: rgba(15,23,42,0.13);
+
+  --text:      #0B0D10;
+  --text-dim:  #3D4350;
+  --text-mute: #6A717D;
+  --text-faint:#9AA0AB;
+
+  --scroll-thumb: #D5D8DE;
+  --scroll-thumb-hover: #B5BAC4;
+
+  --a-glow: rgba(45,110,245,0.10);
+  --ok-bg: rgba(22,138,95,0.10);
+  --warn-bg: rgba(201,132,18,0.12);
+  --err-bg: rgba(214,62,59,0.10);
+  --info-bg: rgba(45,110,245,0.10);
+  --ok:   #168A5F;
+  --warn: #B87A11;
+  --err:  #D63E3B;
+  --info: #2D6EF5;
+
+  --msg-out-bg: #2D6EF5;
+  --msg-out-text: #FFFFFF;
+  --shimmer: rgba(0,0,0,0.04);
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+  --shadow-md: 0 6px 20px rgba(15,23,42,0.08), 0 2px 4px rgba(15,23,42,0.04);
+  --shadow-lg: 0 20px 48px rgba(15,23,42,0.12), 0 4px 12px rgba(15,23,42,0.06);
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
+  /* Shadow & glow */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.2);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,0.45), 0 4px 12px rgba(0,0,0,0.25);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radius scale */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  letter-spacing: -0.005em;
+}
+
+/* Ambient gradient backdrop */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 800px 600px at 85% -10%, rgba(75,138,255,0.08), transparent 60%),
+    radial-gradient(ellipse 600px 500px at 10% 110%, rgba(45,110,245,0.05), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 900px 700px at 90% -10%, rgba(75,138,255,0.09), transparent 65%),
+    radial-gradient(ellipse 700px 500px at -5% 110%, rgba(45,110,245,0.05), transparent 65%);
+}
+
+::selection { background: var(--a-glow); color: var(--a-500); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ============================================================
+   APP LAYOUT
+   ============================================================ */
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── SIDEBAR ───────────────────────────────────────────────── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 20px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+.brand:hover .brand-name,
+.brand:hover .brand-caret { color: var(--text); }
+.brand:focus-visible .brand-mark { box-shadow: 0 0 0 1px var(--a-500), 0 0 0 4px var(--a-glow), 0 6px 16px rgba(45,110,245,0.32); }
+.brand-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.brand-name {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.brand-caret {
+  width: 12px; height: 12px;
+  color: var(--text-mute);
+  transition: transform 180ms var(--ease);
+}
+.brand[aria-expanded="true"] .brand-caret { transform: rotate(180deg); color: var(--text); }
+
+.tool-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: auto;
+  width: 286px;
+  max-width: calc(100vw - 28px);
+  padding: 6px;
+  z-index: 1000;
+}
+.tool-menu-head {
+  display: none;
+}
+.tool-menu-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  font-weight: 500;
+}
+.tool-menu-sub {
+  font-size: 11px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+.tool-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+  cursor: pointer;
+}
+.tool-item:hover { background: var(--bg-hover); color: var(--text); }
+.tool-item.active { background: var(--a-glow); }
+.tool-item.active .tool-name { color: var(--text); }
+.tool-mark {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  display: grid; place-items: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.tool-mark svg { width: 13px; height: 13px; }
+.tool-body { min-width: 0; }
+.tool-name {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text);
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.tool-pill {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  letter-spacing: 0.04em;
+}
+.tool-desc {
+  display: none;
+}
+.tool-ext {
+  width: 12px; height: 12px;
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+.tool-item:hover .tool-ext { color: var(--text-mute); }
+.tool-item-muted .tool-name { font-weight: 500; color: var(--text-dim); }
+
+/* Accounts dropdown (chats section) */
+.accounts-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 280px;
+  padding: 6px;
+  z-index: 50;
+}
+.acc-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.acc-item:hover { background: var(--bg-hover); }
+.acc-item input[type="checkbox"] {
+  appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  background: transparent;
+  display: grid; place-items: center;
+  cursor: pointer;
+  margin: 0;
+}
+.acc-item input[type="checkbox"]:checked {
+  background: var(--a-500);
+  box-shadow: inset 0 0 0 1px var(--a-500);
+}
+.acc-item input[type="checkbox"]:checked::after {
+  content: '';
+  width: 8px; height: 4px;
+  border: 1.5px solid #fff;
+  border-top: 0; border-right: 0;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.acc-mark {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  display: grid; place-items: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  flex-shrink: 0;
+}
+.acc-body { min-width: 0; }
+.acc-name { font-size: 12.5px; font-weight: 550; color: var(--text); }
+.acc-desc { font-size: 11px; color: var(--text-mute); font-family: var(--font-mono); margin-top: 1px; }
+.acc-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+.acc-dot.online { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-bg); }
+
+
+.brand-mark {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--a-400), var(--a-600));
+  display: grid; place-items: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 6px 16px rgba(45,110,245,0.32);
+}
+.brand-name {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.nav-section {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nav-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  padding: 14px 10px 6px;
+  font-weight: 500;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 450;
+  cursor: pointer;
+  border: none;
+  background: none;
+  text-align: left;
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+  position: relative;
+}
+.nav-item svg { width: 15px; height: 15px; opacity: 0.75; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg-hover); color: var(--text); }
+.nav-item.active {
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.nav-item.archive-drop-active {
+  background: color-mix(in srgb, var(--bg-raised) 78%, var(--a-glow) 22%);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--a-500), 0 0 0 3px var(--a-glow);
+}
+.nav-item.active svg { opacity: 1; color: var(--a-500); }
+.nav-item .kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+.user-chip:hover { background: var(--bg-hover); }
+.user-chip:focus-visible { outline: 2px solid var(--a-500); outline-offset: 2px; }
+.user-chip[aria-expanded="true"] { background: var(--bg-hover); }
+.user-caret {
+  width: 14px; height: 14px;
+  color: var(--text-mute);
+  flex-shrink: 0;
+  transition: transform 0.15s var(--ease);
+}
+.user-chip[aria-expanded="true"] .user-caret { transform: rotate(180deg); }
+.menu.user-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 0;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  animation: menu-up-in 0.14s var(--ease-out);
+}
+@keyframes menu-up-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.user-menu-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px 6px;
+}
+.user-avatar {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--a-500), var(--a-700));
+  display: grid; place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
+}
+.user-meta { flex: 1; min-width: 0; }
+.user-name { font-size: 12.5px; font-weight: 500; color: var(--text); }
+.user-mail { font-size: 11px; color: var(--text-mute); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── MAIN ──────────────────────────────────────────────────── */
+.main {
+  padding: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.crumbs {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--text-mute);
+}
+.crumbs .sep { color: var(--text-faint); }
+.crumbs .cur { color: var(--text); font-weight: 500; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.searchbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  border-radius: var(--r-sm);
+  color: var(--text-mute);
+  font-size: 12.5px;
+  min-width: 260px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.searchbar:hover { border-color: var(--border-strong); }
+.searchbar:focus-visible { outline: 2px solid var(--a-500); outline-offset: 2px; }
+
+/* Command palette */
+#cmd-palette {
+  position: fixed; inset: 0;
+  display: none;
+  z-index: 100;
+}
+#cmd-palette.open { display: block; }
+.cmd-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(4px);
+  animation: fadein 0.14s var(--ease-out);
+}
+:root[data-theme="light"] .cmd-backdrop { background: rgba(15,23,42,0.35); }
+@keyframes fadein { from { opacity:0; } to { opacity:1; } }
+.cmd-panel {
+  position: absolute;
+  top: 12vh; left: 50%;
+  transform: translateX(-50%);
+  width: min(600px, 92vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: cmd-in 0.18s var(--ease-out);
+}
+@keyframes cmd-in { from { opacity:0; transform:translate(-50%, -6px); } to { opacity:1; transform:translate(-50%, 0); } }
+.cmd-input-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.cmd-input-row svg { width: 16px; height: 16px; color: var(--text-mute); flex-shrink: 0; }
+#cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none; outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+}
+#cmd-input::placeholder { color: var(--text-mute); }
+.cmd-input-row .kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}
+.cmd-body { max-height: 50vh; overflow-y: auto; padding: 6px; }
+.cmd-grp {
+  padding: 8px 10px 4px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.cmd-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.cmd-item svg { width: 14px; height: 14px; color: var(--text-mute); }
+.cmd-item.active { background: var(--bg-hover); }
+.cmd-item.active svg { color: var(--text); }
+.cmd-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-mute); }
+.cmd-empty {
+  padding: 24px; text-align: center; color: var(--text-mute); font-size: 13px;
+}
+.cmd-foot {
+  display: flex; gap: 18px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-mute);
+  background: var(--bg-raised);
+}
+.cmd-foot .kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  margin-right: 4px;
+}
+.searchbar svg { width: 13px; height: 13px; }
+.searchbar .kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.page-body {
+  padding: 32px 40px 64px;
+  max-width: 1320px;
+}
+
+/* ── PAGE HEADER ───────────────────────────────────────────── */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.page-title .serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--a-500);
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--text-mute);
+  margin-top: 4px;
+  max-width: 560px;
+}
+
+/* ── STATUS PILL & PAUSE ───────────────────────────────────── */
+.status-group { display: flex; align-items: center; gap: 10px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 11px 5px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+  position: relative;
+}
+.status-dot::after {
+  content: "";
+  position: absolute; inset: -3px;
+  border-radius: 50%;
+  background: var(--ok);
+  opacity: 0.4;
+  animation: pulse-ring 2s var(--ease) infinite;
+}
+.status-pill.paused .status-dot { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+.status-pill.paused .status-dot::after { background: var(--warn); }
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.4; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.split-btn {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--bg-panel);
+}
+#system-split { overflow: visible; }
+.split-btn > button {
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.split-btn > button:hover { background: var(--bg-hover); }
+.split-btn > button + button { border-left: 1px solid var(--border); padding: 6px 9px; }
+
+/* ── BUTTONS ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s var(--ease);
+  line-height: 1.3;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn:active { transform: translateY(0.5px); }
+.btn svg { width: 13px; height: 13px; }
+.btn-primary {
+  background: var(--text);
+  color: var(--bg-panel);
+  border-color: var(--text);
+  font-weight: 550;
+}
+.btn-primary:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+  filter: none;
+}
+.btn-accent {
+  background: var(--a-500);
+  color: #fff;
+  border-color: var(--a-500);
+  font-weight: 550;
+  box-shadow: 0 0 0 1px rgba(45,110,245,0.28), 0 2px 10px rgba(45,110,245,0.22);
+}
+.btn-accent:hover { background: var(--a-400); border-color: var(--a-400); }
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border); }
+.btn-danger-ghost { background: transparent; border-color: transparent; color: var(--err); }
+.btn-danger-ghost:hover { background: var(--err-bg); border-color: transparent; }
+.btn-sm { padding: 4px 9px; font-size: 11.5px; }
+.btn-xs { padding: 2px 7px; font-size: 11px; border-radius: var(--r-xs); }
+
+/* ── KPI CARDS ─────────────────────────────────────────────── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+.kpi {
+  background: var(--bg-panel);
+  padding: 18px 20px 18px;
+  position: relative;
+  transition: background 0.2s;
+}
+.kpi:hover { background: var(--bg-raised); }
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-mute);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 10px;
+}
+.kpi-label svg { width: 12px; height: 12px; opacity: 0.6; }
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.kpi-value .unit {
+  font-size: 13px;
+  color: var(--text-mute);
+  font-weight: 400;
+  font-family: var(--font-sans);
+}
+.kpi-delta {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  display: flex; align-items: center; gap: 6px;
+}
+.kpi-delta .chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 500;
+}
+.kpi-delta .chip.down { background: var(--err-bg); color: var(--err); }
+.kpi-spark {
+  position: absolute;
+  bottom: 12px; right: 16px;
+  opacity: 0.7;
+}
+
+/* ── IMPORT BAR ────────────────────────────────────────────── */
+.import-card {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  border-radius: var(--r-md);
+  margin-bottom: 32px;
+}
+.import-card .label {
+  font-size: 11.5px;
+  color: var(--text-mute);
+  font-weight: 500;
+  font-family: var(--font-mono);
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
+}
+.import-card input[type=text] {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 4px 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+.import-card input::placeholder { color: var(--text-faint); }
+.import-card select {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+}
+
+/* ── SECTIONS ──────────────────────────────────────────────── */
+.section { margin-bottom: 28px; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.section-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-weight: 550;
+  letter-spacing: -0.005em;
+}
+.section-title .count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-mute);
+  padding: 1px 7px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 500;
+}
+.section-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ── FILTER CHIPS ──────────────────────────────────────────── */
+.chips { display: inline-flex; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); padding: 3px; border-radius: 999px; }
+.chip-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.chip-btn:hover { color: var(--text); }
+.chip-btn.active { background: var(--bg-raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* ── QUEUE ITEM ────────────────────────────────────────────── */
+.queue-wrap { display: flex; flex-direction: column; gap: 6px; }
+.queue-item {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: flex-start;
+  transition: all 0.16s var(--ease);
+  position: relative;
+}
+.queue-item:hover { border-color: var(--border-strong); background: var(--bg-raised); }
+.queue-item::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 16px; bottom: 16px;
+  width: 2px;
+  background: var(--a-500);
+  border-radius: 0 2px 2px 0;
+  opacity: 0.8;
+}
+.queue-avatar {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--bg-raised);
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 600;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.queue-body { min-width: 0; }
+.queue-top {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.queue-name { font-weight: 550; color: var(--text); }
+.queue-meta { color: var(--text-mute); font-size: 11.5px; font-family: var(--font-mono); display: flex; gap: 8px; align-items: center; }
+.queue-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-faint); }
+.queue-text {
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.55;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+.queue-text:focus { outline: none; border-color: var(--a-500); box-shadow: 0 0 0 3px var(--a-glow); }
+.queue-actions { display: flex; gap: 4px; align-items: flex-start; }
+
+/* ── CHAT CARD ─────────────────────────────────────────────── */
+.chat-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: border-color 0.15s;
+  margin-bottom: 6px;
+}
+.chat-card:hover { border-color: var(--border-strong); }
+.chat-card.open { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.chat-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+.chat-avatar {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  background: var(--bg-raised);
+  position: relative;
+}
+.chat-avatar.has-pending::after {
+  content: "";
+  position: absolute;
+  top: -2px; right: -2px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--a-500);
+  box-shadow: 0 0 0 2px var(--bg-panel), 0 0 10px rgba(45,110,245,0.7);
+}
+.chat-center { min-width: 0; }
+.chat-top-line {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 2px;
+}
+.chat-name {
+  font-weight: 550;
+  font-size: 13.5px;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.chat-phone {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+.chat-subline {
+  font-size: 12px;
+  color: var(--text-mute);
+  display: flex; gap: 8px; align-items: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chat-subline .sep { color: var(--text-faint); }
+.chat-subline .preview { color: var(--text-dim); font-style: italic; }
+
+.chat-linkgroup { display: flex; gap: 4px; align-items: center; }
+.chat-link {
+  width: 24px; height: 24px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: grid; place-items: center;
+  color: var(--text-mute);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  transition: all 0.12s;
+}
+.chat-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-raised); }
+.chat-link.chat-hide {
+  width: auto;
+  min-width: 50px;
+  padding: 0 8px;
+  font-size: 10.5px;
+}
+
+.chat-card[draggable="true"] { user-select: none; cursor: grab; }
+.chat-card[draggable="true"]:active { cursor: grabbing; }
+.chat-card.is-dragging {
+  opacity: 0.58;
+  border-color: var(--a-500);
+  box-shadow: 0 0 0 3px var(--a-glow);
+}
+
+.chat-right-meta {
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── BADGES ────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  font-family: var(--font-sans);
+  text-transform: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.badge .bdot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge-ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.badge-warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.badge-err { color: var(--err); background: var(--err-bg); border-color: transparent; }
+.badge-info { color: var(--info); background: var(--info-bg); border-color: transparent; }
+.badge-accent { color: var(--a-500); background: var(--a-glow); border-color: transparent; }
+.badge-muted { color: var(--text-mute); }
+
+/* ── CHAT DETAIL ───────────────────────────────────────────── */
+.chat-detail {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 18px 20px 20px;
+  background: var(--bg);
+}
+.chat-card.open .chat-detail { display: block; }
+.msg-stream { display: flex; flex-direction: column; gap: 3px; max-height: 440px; overflow-y: auto; padding: 4px; }
+.msg-date {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  text-align: center;
+  padding: 14px 0 8px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.msg {
+  max-width: 68%;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  line-height: 1.5;
+  position: relative;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.msg.in {
+  align-self: flex-start;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg.out {
+  align-self: flex-end;
+  background: var(--msg-out-bg);
+  color: var(--msg-out-text);
+  border-bottom-right-radius: 4px;
+}
+.msg-time {
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+.msg.out .msg-time { color: color-mix(in srgb, var(--msg-out-text) 55%, transparent); text-align: right; }
+.msg.pending {
+  align-self: flex-end;
+  background: var(--a-glow);
+  border: 1px dashed var(--a-500);
+  color: var(--text);
+  max-width: 78%;
+  padding: 10px 12px 10px;
+}
+.msg.pending .pending-head {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--a-500);
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.msg.pending .pending-text {
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.5;
+  outline: none;
+}
+.msg.pending .pending-actions {
+  display: flex; gap: 4px; margin-top: 6px;
+  flex-wrap: wrap;
+}
+.msg.thinking {
+  align-self: flex-end;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  max-width: 60%;
+}
+.typing-dots { display: inline-flex; gap: 3px; }
+.typing-dots span {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--a-400);
+  animation: typing 1.2s infinite var(--ease);
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+.msg-instruction-bar {
+  display: flex; gap: 6px; align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.msg-instruction-bar input {
+  flex: 1;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 7px 12px;
+  font-size: 12.5px;
+  color: var(--text);
+  outline: none;
+}
+.msg-instruction-bar input:focus { border-color: var(--a-500); }
+.msg-instruction-bar input::placeholder { color: var(--text-faint); }
+
+/* ── INLINE EMPTY ──────────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-mute);
+  font-size: 13px;
+  background: var(--bg-panel);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+}
+.empty .empty-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  display: grid; place-items: center;
+  margin: 0 auto 12px;
+  color: var(--text-faint);
+}
+
+/* ── SKELETON ──────────────────────────────────────────────── */
+.skel {
+  position: relative;
+  background: var(--bg-raised);
+  border-radius: var(--r-xs);
+  overflow: hidden;
+}
+.skel::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* ── CARDS ─────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title { font-size: 13px; font-weight: 550; color: var(--text); }
+.card-body { padding: 18px; }
+
+/* ── FORM ──────────────────────────────────────────────────── */
+.field { margin-bottom: 14px; }
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-mute);
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.005em;
+}
+.input {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.input:focus { border-color: var(--a-500); box-shadow: 0 0 0 3px var(--a-glow); }
+.input::placeholder { color: var(--text-faint); }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  margin-bottom: 6px;
+}
+.toggle-row .info { display: flex; align-items: center; gap: 10px; }
+.toggle-row .info-txt { font-size: 13px; font-weight: 500; color: var(--text); }
+.toggle-row .info-sub { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); }
+
+.switch {
+  position: relative;
+  width: 30px; height: 17px;
+  background: var(--bg-raised);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 13px; height: 13px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s var(--ease);
+}
+.switch.on { background: var(--ok); }
+.switch.on::after { transform: translateX(13px); }
+
+/* Slider */
+.slider-group { display: flex; align-items: center; gap: 14px; }
+.slider-track {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-raised);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.slider-fill {
+  position: absolute;
+  left: 0; top: 0; height: 100%;
+  background: linear-gradient(90deg, var(--a-500), var(--a-400));
+  border-radius: 999px;
+}
+.slider-handle {
+  position: absolute;
+  top: 50%;
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.slider-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  min-width: 44px;
+  text-align: right;
+}
+
+/* ── ACCOUNT HEALTH ROW ────────────────────────────────────── */
+.acct-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.acct-row:last-child { border-bottom: none; }
+.acct-avatar {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 600;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  background: var(--bg-raised);
+}
+.acct-meta { min-width: 0; }
+.acct-name { font-size: 13px; font-weight: 550; color: var(--text); }
+.acct-sub { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); }
+.acct-stat {
+  text-align: right;
+  min-width: 56px;
+}
+.acct-stat-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.acct-stat-label {
+  font-size: 10px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.acct-bar-wrap {
+  width: 100px; height: 4px;
+  background: var(--bg-raised);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.acct-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--ok), var(--a-400));
+  border-radius: 999px;
+}
+.acct-bar.warn { background: var(--warn); }
+.acct-bar.err  { background: var(--err); }
+
+/* ── RESOURCES ─────────────────────────────────────────────── */
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+.res-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  transition: all 0.15s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.res-card:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.res-card-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.res-title { font-size: 13.5px; font-weight: 550; color: var(--text); letter-spacing: -0.005em; }
+.res-url { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); word-break: break-all; }
+.res-sum { font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
+.res-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.res-tag {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+.kind-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+.kind-youtube { background: rgba(240,99,96,0.14); color: var(--err); }
+.kind-vsl { background: rgba(167,139,250,0.14); color: #a78bfa; }
+.kind-notion { background: rgba(122,162,247,0.14); color: var(--info); }
+.kind-training { background: var(--ok-bg); color: var(--ok); }
+.kind-other { background: var(--bg-raised); color: var(--text-mute); }
+
+/* ── TABS ──────────────────────────────────────────────────── */
+.tabs {
+  display: inline-flex;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: var(--r-md);
+  margin-bottom: 24px;
+}
+.tab {
+  padding: 5px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-mute);
+  border: none;
+  background: transparent;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg-raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* ── SANDBOX ───────────────────────────────────────────────── */
+.sandbox-chat {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  min-height: 380px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.compose {
+  display: flex; gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  border-radius: var(--r-md);
+  padding: 6px 6px 6px 12px;
+  align-items: center;
+}
+.compose input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ── PAGES ─────────────────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; animation: page-in 0.25s var(--ease-out); }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TWO-COL for settings ──────────────────────────────────── */
+.two-col {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Analytics ─────────────────────────────────────────────── */
+.analytics-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: start;
+}
+.analytics-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+}
+.analytics-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.analytics-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.analytics-note:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.analytics-mix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.analytics-mix-block {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  padding: 14px;
+}
+.analytics-mix-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+.analytics-mix-value {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.analytics-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.analytics-channel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  padding: 14px;
+}
+.analytics-channel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.analytics-channel-title {
+  font-size: 13px;
+  font-weight: 760;
+  color: var(--text);
+}
+.analytics-channel-rate {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.analytics-channel-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.analytics-channel-stat {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.analytics-channel-stat b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.analytics-channel-stat span {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+.analytics-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+}
+.analytics-table th,
+.analytics-table td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table thead th {
+  border-top: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  background: color-mix(in srgb, var(--bg-panel) 88%, var(--bg-raised) 12%);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.analytics-table td {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.analytics-table td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--text);
+  white-space: nowrap;
+}
+.analytics-table td .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+/* ── COMMAND HINT ──────────────────────────────────────────── */
+.hint {
+  font-size: 11.5px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  text-align: center;
+  padding: 18px;
+}
+.hint kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* ── System card list ────────────────────────────────────── */
+.sys-list { padding: 4px 0; }
+.sys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-mute);
+  border-top: 1px solid var(--border);
+}
+.sys-row:first-child { border-top: none; }
+.sys-row .sys-val { color: var(--text); }
+
+/* ── THEME TOGGLE ─────────────────────────────────────────── */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px; height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.14s var(--ease), border-color 0.14s var(--ease), background 0.14s var(--ease);
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
+.theme-toggle svg { width: 14px; height: 14px; position: absolute; transition: opacity 0.2s var(--ease), transform 0.4s var(--ease); }
+:root[data-theme="dark"]  .theme-toggle .ic-moon { opacity: 1;  transform: rotate(0deg) scale(1); }
+:root[data-theme="dark"]  .theme-toggle .ic-sun  { opacity: 0;  transform: rotate(-90deg) scale(0.6); }
+:root[data-theme="light"] .theme-toggle .ic-moon { opacity: 0;  transform: rotate(90deg) scale(0.6); }
+:root[data-theme="light"] .theme-toggle .ic-sun  { opacity: 1;  transform: rotate(0deg) scale(1); }
+
+/* ── Section filter (Chats/Queue nav) ────────────────────── */
+/* Split-button menu */
+.split-btn { position: relative; }
+.split-btn > button + button { border-left: 1px solid var(--border); padding: 6px 9px; }
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 220px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  z-index: 20;
+  animation: menu-in 0.14s var(--ease-out);
+}
+.menu.tool-menu {
+  top: calc(100% + 2px);
+  left: 0;
+  right: auto;
+  width: min(232px, calc(100vw - 28px));
+  min-width: 0;
+  max-width: calc(100vw - 28px);
+  padding: 6px;
+  z-index: 1000;
+}
+.menu.tool-menu .tool-item {
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+}
+.menu.tool-menu .tool-ext {
+  display: none;
+}
+.menu.tool-menu .tool-name {
+  display: flex;
+  min-width: 0;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.menu-item svg { width: 14px; height: 14px; opacity: 0.75; flex-shrink: 0; }
+.menu-item:hover { background: var(--bg-hover); color: var(--text); }
+.menu-item.danger { color: var(--err); }
+.menu-item.danger:hover { background: var(--err-bg); }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+
+/* QA & Health */
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+}
+.qa-row + .qa-row { margin-top: 0; }
+.qa-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.qa-icon {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+.qa-icon svg { width: 13px; height: 13px; }
+.qa-row.ok   .qa-icon { background: var(--ok-bg);   color: var(--ok); }
+.qa-row.warn .qa-icon { background: var(--warn-bg); color: var(--warn); }
+.qa-row.err  .qa-icon { background: var(--err-bg);  color: var(--err); }
+.qa-name { font-size: 13px; font-weight: 550; color: var(--text); }
+.qa-sub  { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); margin-top: 1px; }
+.qa-metric {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-dim);
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.qa-row.ok   .qa-metric { color: var(--ok);  background: var(--ok-bg);  box-shadow: none; }
+.qa-row.warn .qa-metric { color: var(--warn);background: var(--warn-bg);box-shadow: none; }
+.qa-row.err  .qa-metric { color: var(--err); background: var(--err-bg); box-shadow: none; }
+
+.policy-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+}
+.policy-verdict {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: var(--r-xs);
+  letter-spacing: 0.04em;
+}
+.policy-row.pass  .policy-verdict { background: var(--ok-bg);  color: var(--ok); }
+.policy-row.block .policy-verdict { background: var(--err-bg); color: var(--err); }
+.policy-text { font-size: 12.5px; color: var(--text); font-style: italic; }
+.policy-expect { font-size: 11px; color: var(--text-mute); font-family: var(--font-mono); white-space: nowrap; }
+
+.fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.fb-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  align-items: start;
+}
+.fb-row:hover { background: var(--bg-raised); }
+.fb-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.fb-badge.ok   { background: var(--ok-bg);  color: var(--ok); }
+.fb-badge.info { background: var(--info-bg);color: var(--info); }
+.fb-badge.err  { background: var(--err-bg); color: var(--err); }
+.fb-snippet { font-size: 13px; color: var(--text); line-height: 1.45; font-style: italic; }
+.fb-meta    { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); margin-top: 4px; }
+
+.section-tools .btn.active {
+  background: var(--bg-hover);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* Done chats list */
+.done-list[hidden] { display: none; }
+.done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  animation: done-in 0.22s var(--ease-out);
+}
+@keyframes done-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.done-card { background: var(--bg-panel); }
+.done-card.open { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.done-card.open .chat-detail { display: block; }
+.done-card.open .done-row { background: var(--bg-raised); }
+.done-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-panel);
+  transition: background 0.12s;
+  cursor: pointer;
+}
+.done-row:hover { background: var(--bg-raised); }
+.done-drop-active {
+  border-color: var(--a-500) !important;
+  box-shadow: 0 0 0 3px var(--a-glow);
+  background: color-mix(in srgb, var(--bg-raised) 78%, var(--a-glow) 22%);
+}
+.done-list.done-drop-active,
+#done-chats-empty.done-drop-active {
+  border-color: var(--a-500);
+}
+.done-row .chat-avatar { width: 30px; height: 30px; font-size: 11.5px; opacity: 0.85; }
+.done-main { min-width: 0; }
+.done-top { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; flex-wrap: wrap; }
+.done-name { font-size: 13px; font-weight: 550; color: var(--text); }
+.done-meta { font-size: 11.5px; color: var(--text-mute); font-family: var(--font-mono); }
+.done-sub { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.done-foot { padding: 8px 12px; background: var(--bg-panel); text-align: center; }
+#toggle-done-chats .chev { transition: transform 0.2s var(--ease); }
+#toggle-done-chats[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+#page-production[data-filter="chats"] .kpi-row,
+#page-production[data-filter="chats"] .import-card,
+#page-production[data-filter="chats"] [data-section="queue"] { display: none; }
+#page-production[data-filter="queue"] .kpi-row,
+#page-production[data-filter="queue"] .import-card,
+#page-production[data-filter="queue"] [data-section="chats"] { display: none; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 200px 1fr; }
+  .page-body { padding: 24px 28px 48px; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .analytics-grid { grid-template-columns: 1fr; }
+  .analytics-mix { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="brand" id="brand-switcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+      <div class="brand-mark"><svg width="28" height="28" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#0B1220"/><path d="M25 68L43.5 27.5C45.2 23.8 50.7 23.8 52.4 27.5L71 68H59.7L56.1 59.4H39.5L35.9 68H25Z" fill="white"/><path d="M43.2 50.7H52.4L47.8 39.5L43.2 50.7Z" fill="#35C2FF"/><path d="M61.8 31.3C66.8 34.8 70 40.6 70 47.2C70 54.1 66.5 60.1 61.2 63.5L57.6 55.1C59.6 53.2 60.8 50.4 60.8 47.2C60.8 44.3 59.8 41.8 58 39.9L61.8 31.3Z" fill="#9BE15D"/></svg></div>
+      <div class="brand-meta">
+        <div class="brand-name">Setter <svg class="brand-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="brand-sub">v2.4 · live</div>
+      </div>
+
+      <div class="menu tool-menu" id="tool-menu" role="menu" hidden>
+        <a class="tool-item" href="https://app.example.com/tracking" role="menuitem">
+          <div class="tool-mark" style="background:#8B5CF6;color:#fff">c</div>
+          <div class="tool-body">
+            <div class="tool-name">Cold Mail / Company Tracking</div>
+          </div>
+        </a>
+        <a class="tool-item" href="https://app.example.com/consultant" role="menuitem">
+          <div class="tool-mark" style="background:#2D6EF5;color:#fff">s</div>
+          <div class="tool-body">
+            <div class="tool-name">Account Manager Workbench</div>
+          </div>
+        </a>
+        <a class="tool-item" href="https://app.example.com/content" role="menuitem">
+          <div class="tool-mark" style="background:#10B981;color:#fff">ce</div>
+          <div class="tool-body">
+            <div class="tool-name">Content Engine</div>
+          </div>
+        </a>
+        <a class="tool-item" href="https://app.example.com/sprints" role="menuitem">
+          <div class="tool-mark" style="background:#A78BFA;color:#fff">sp</div>
+          <div class="tool-body">
+            <div class="tool-name">Sprints</div>
+          </div>
+        </a>
+        <a class="tool-item" href="https://app.example.com/coaching" role="menuitem">
+          <div class="tool-mark" style="background:#F59E0B;color:#fff">ch</div>
+          <div class="tool-body">
+            <div class="tool-name">Coaching Hub</div>
+          </div>
+        </a>
+        <a class="tool-item active" href="/dashboard/production" role="menuitem">
+          <div class="tool-mark" style="background:#EF4444;color:#fff">ws</div>
+          <div class="tool-body">
+            <div class="tool-name">WhatsApp Setter <span class="tool-pill">aktiv</span></div>
+          </div>
+        </a>
+        <div class="menu-sep"></div>
+        <a class="tool-item tool-item-muted" href="https://app.example.com/" role="menuitem">
+          <div class="tool-mark" style="background:var(--bg-raised);color:var(--text-mute);box-shadow:inset 0 0 0 1px var(--border-strong)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </div>
+          <div class="tool-body">
+            <div class="tool-name">Plattform Übersicht</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item active" data-page="production">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2 4 4 8-8 4 4"/><path d="M3 20h18"/></svg>
+        <span>Dashboard</span>
+        <span class="kbd">G D</span>
+      </button>
+      <button class="nav-item" data-page="chats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Chats</span>
+        <span class="kbd">G C</span>
+      </button>
+      <button class="nav-item" data-page="queue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Queue</span>
+        <span class="kbd">G Q</span>
+      </button>
+      <button class="nav-item" data-page="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><rect x="6" y="10" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="9" rx="1"/><rect x="16" y="4" width="3" height="12" rx="1"/></svg>
+        <span>Analytics</span>
+        <span class="kbd">G A</span>
+      </button>
+      <button class="nav-item" data-page="sandbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-10 10H4v-6L14 4z"/></svg>
+        <span>Sandbox</span>
+        <span class="kbd">G S</span>
+      </button>
+      <button class="nav-item" data-page="qa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>QA &amp; Health</span>
+        <span class="kbd">G H</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Library</div>
+      <button class="nav-item" data-page="resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Ressourcen</span>
+      </button>
+      <button class="nav-item" data-page="archive" data-archive-drop-target="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        <span>Archiv</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Einstellungen</span>
+      </button>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-chip" id="user-chip" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+        <div class="user-avatar">AH</div>
+        <div class="user-meta">
+          <div class="user-name">Taylor Admin</div>
+          <div class="user-mail">example.com</div>
+        </div>
+        <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        <div class="menu user-menu" id="user-menu" role="menu" hidden>
+          <div class="user-menu-head">
+            <div class="user-avatar" style="width:34px;height:34px;font-size:13px;border-radius:8px">AH</div>
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:550;color:var(--text)">Taylor Admin</div>
+              <div style="font-size:11.5px;color:var(--text-mute);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis">admin@example.com</div>
+            </div>
+          </div>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="user-theme-label">Light Mode</span>
+          </button>
+          <button class="menu-item" role="menuitem" data-action="shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg>
+            <span>Shortcuts</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" role="menuitem" data-action="logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Abmelden</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+       ============================================================ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs">
+        <span>Setter</span>
+        <span class="sep">/</span>
+        <span class="cur" id="crumb-current">Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="searchbar" id="searchbar" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Lead oder Command suchen…</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <button class="btn btn-ghost theme-toggle" id="theme-toggle" title="Theme umschalten" aria-label="Theme umschalten">
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===============================  PRODUCTION  =============================== -->
+    <div class="page active" id="page-production">
+      <div class="page-body">
+
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Dashboard <span class="serif">heute</span></h1>
+            <div class="page-sub">Live-Übersicht der Outbound-Pipeline. Manager → Specialist → Reviewer läuft pro Nachricht.</div>
+          </div>
+          <div class="status-group">
+            <div class="status-pill" id="system-status-pill">
+              <span class="status-dot"></span>
+              <span id="system-status-label">System läuft</span>
+            </div>
+            <div class="split-btn" id="system-split">
+              <button id="system-toggle-btn" type="button">
+                <svg id="system-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;margin-right:4px;vertical-align:-1px"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span id="system-toggle-label">Pause</span>
+              </button>
+              <button type="button" id="system-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr Optionen">▾</button>
+              <div class="menu" id="system-menu" role="menu" hidden>
+                <button class="menu-item" role="menuitem" data-action="pause-60">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>Pause für 60 Minuten</span>
+                </button>
+                <button class="menu-item" role="menuitem" data-action="pause-openers">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  <span>Nur Opener pausieren</span>
+                </button>
+                <button class="menu-item" role="menuitem" data-action="quiet-hours">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <span>Ruhezeiten einschalten</span>
+                </button>
+                <div class="menu-sep"></div>
+                <button class="menu-item danger" role="menuitem" data-action="flush-queue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  <span>Queue leeren</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI ROW -->
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Leads in Pipeline
+            </div>
+            <div class="kpi-value">—</div>
+            <div class="kpi-delta"><span>Echte Daten werden geladen…</span></div>
+            <svg class="kpi-spark" width="64" height="22" viewBox="0 0 64 22"><polyline points="0,16 8,13 16,15 24,10 32,12 40,7 48,9 56,4 64,6" fill="none" stroke="#4B8AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 6 12 12 16 14"/><circle cx="12" cy="12" r="10"/></svg>
+              In Queue
+            </div>
+            <div class="kpi-value">— <span class="unit">pending</span></div>
+            <div class="kpi-delta"><span>Echte Daten werden geladen…</span></div>
+            <svg class="kpi-spark" width="64" height="22" viewBox="0 0 64 22"><polyline points="0,10 8,14 16,8 24,12 32,6 40,11 48,9 56,13 64,7" fill="none" stroke="#6FA0FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Kontaktiert heute
+            </div>
+            <div class="kpi-value">—</div>
+            <div class="kpi-delta"><span>Echte Daten werden geladen…</span></div>
+            <svg class="kpi-spark" width="64" height="22" viewBox="0 0 64 22"><polyline points="0,18 8,15 16,17 24,12 32,14 40,9 48,11 56,6 64,4" fill="none" stroke="#3FBF8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M12 3v18"/><path d="M5 5l14 14"/></svg>
+              Reply Rate
+            </div>
+            <div class="kpi-value">—<span class="unit">%</span></div>
+            <div class="kpi-delta"><span>Echte Daten werden geladen…</span></div>
+            <svg class="kpi-spark" width="64" height="22" viewBox="0 0 64 22"><polyline points="0,6 8,8 16,5 24,9 32,7 40,10 48,8 56,12 64,11" fill="none" stroke="#F06360" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <!-- IMPORT -->
+        <div class="import-card">
+          <span class="label">IMPORT</span>
+          <input type="text" placeholder="https://app.close.com/lead/lead_xxxxx — einfügen um einen Lead in den Setter zu holen">
+          <select>
+            <option>Avery · +49 151 •• 42</option>
+            <option>Avery 2 · +49 151 •• 87</option>
+            <option>Quinn · +49 172 •• 03</option>
+            <option>Sales · +49 160 •• 19</option>
+          </select>
+          <button class="btn btn-accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importieren
+          </button>
+        </div>
+
+        <!-- QUEUE SECTION -->
+        <div class="section" data-section="queue">
+          <div class="section-head">
+            <div class="section-title">
+              <span>Nachrichten-Queue</span>
+              <span class="count">3</span>
+            </div>
+            <div class="section-tools">
+              <button class="btn btn-sm btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Alle neu generieren
+              </button>
+            </div>
+          </div>
+
+          <div class="queue-wrap">
+
+            <div class="queue-item">
+              <div class="queue-avatar">MV</div>
+              <div class="queue-body">
+                <div class="queue-top">
+                  <span class="queue-name">Marcel Voss</span>
+                  <span class="badge badge-accent"><span class="bdot"></span>Opener</span>
+                  <span class="queue-meta">
+                    <span>via Avery</span><span class="dot"></span>
+                    <span>send in 2m 14s</span><span class="dot"></span>
+                    <span>generated 18s ago</span>
+                  </span>
+                </div>
+                <div class="queue-text" contenteditable>Hey Marcel, hab dein Video zum Funnel-Setup letzte Woche in der Skool-Community gesehen, gute Nummer. Haben eure 30k-Monate sich seitdem stabilisiert?
+
+Falls ihr gerade an der 50k-Schwelle rumkämpft — da haben wir mit Persox und JM Vision in den letzten 90 Tagen was recht spezifisches ausprobiert. Bin ich hier richtig mit dir oder soll ich das an jemand anderen adressieren?</div>
+              </div>
+              <div class="queue-actions">
+                <button class="btn btn-primary btn-sm">Senden</button>
+                <button class="btn btn-sm btn-ghost" title="Neu generieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                <button class="btn btn-sm btn-ghost" title="Planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+                <button class="btn btn-sm btn-danger-ghost" title="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="queue-item">
+              <div class="queue-avatar">JK</div>
+              <div class="queue-body">
+                <div class="queue-top">
+                  <span class="queue-name">Julia Kern</span>
+                  <span class="badge badge-info"><span class="bdot"></span>Follow-up</span>
+                  <span class="queue-meta">
+                    <span>via Quinn</span><span class="dot"></span>
+                    <span>send in 4m 02s</span><span class="dot"></span>
+                    <span>7. Touchpoint</span>
+                  </span>
+                </div>
+                <div class="queue-text" contenteditable>Ja, völlig fair. Die 16,50€ CPL ist die Baseline, realistisch landen die meisten Teams zwischen 12 und 22, je nach Nische. Bei euch mit dem Coaching-Angle eher am unteren Ende.
+
+Willst du nächste Woche 20 min reinschauen, wie wir das bei einem ähnlichen Setup aufgezogen haben?</div>
+              </div>
+              <div class="queue-actions">
+                <button class="btn btn-primary btn-sm">Senden</button>
+                <button class="btn btn-sm btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                <button class="btn btn-sm btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+                <button class="btn btn-sm btn-danger-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="queue-item">
+              <div class="queue-avatar">TS</div>
+              <div class="queue-body">
+                <div class="queue-top">
+                  <span class="queue-name">Tobias Schmitt</span>
+                  <span class="badge badge-ok"><span class="bdot"></span>Booking</span>
+                  <span class="queue-meta">
+                    <span>via Avery 2</span><span class="dot"></span>
+                    <span>send in 58s</span><span class="dot"></span>
+                    <span>slot pick</span>
+                  </span>
+                </div>
+                <div class="queue-text" contenteditable>Passt. Die Bestätigung geht an tobias@schmitt-consulting.de — passt das so, oder lieber an eine andere?</div>
+              </div>
+              <div class="queue-actions">
+                <button class="btn btn-primary btn-sm">Senden</button>
+                <button class="btn btn-sm btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                <button class="btn btn-sm btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+                <button class="btn btn-sm btn-danger-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ACTIVE CHATS SECTION -->
+        <div class="section" data-section="chats">
+          <div class="section-head">
+            <div class="section-title">
+              <span>Aktive Chats</span>
+              <span class="count">148</span>
+            </div>
+            <div class="section-tools">
+              <div class="chips">
+                <button class="chip-btn active">Alle</button>
+                <button class="chip-btn">Mit Antwort · 42</button>
+                <button class="chip-btn">Opener · 83</button>
+                <button class="chip-btn">Pausiert · 6</button>
+              </div>
+              <div class="accounts-wrap" style="position:relative">
+                <button class="btn btn-sm btn-ghost" id="accounts-btn" aria-haspopup="menu" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  Accounts <span class="accounts-count" style="color:var(--text-mute);font-family:var(--font-mono);margin-left:2px">Alle</span>
+                </button>
+                <div class="menu accounts-menu" id="accounts-menu" role="menu" hidden>
+                  <div class="tool-menu-head">
+                    <div class="tool-menu-title">WhatsApp Accounts</div>
+                    <div class="tool-menu-sub">Filter · 4 aktiv</div>
+                  </div>
+                  <label class="acc-item">
+                    <input type="checkbox" data-acc-toggle value="melina" checked>
+                    <div class="acc-mark" style="background:#2D6EF5">M</div>
+                    <div class="acc-body"><div class="acc-name">Avery</div><div class="acc-desc">+49 151 2345 6789 · 38 Chats</div></div>
+                    <span class="acc-dot online"></span>
+                  </label>
+                  <label class="acc-item">
+                    <input type="checkbox" data-acc-toggle value="melina2" checked>
+                    <div class="acc-mark" style="background:#8B5CF6">M2</div>
+                    <div class="acc-body"><div class="acc-name">Avery 2</div><div class="acc-desc">+49 152 3456 7890 · 42 Chats</div></div>
+                    <span class="acc-dot online"></span>
+                  </label>
+                  <label class="acc-item">
+                    <input type="checkbox" data-acc-toggle value="alex" checked>
+                    <div class="acc-mark" style="background:#F59E0B">A</div>
+                    <div class="acc-body"><div class="acc-name">Taylor</div><div class="acc-desc">+49 162 4567 8901 · 34 Chats</div></div>
+                    <span class="acc-dot online"></span>
+                  </label>
+                  <label class="acc-item">
+                    <input type="checkbox" data-acc-toggle value="benjamin" checked>
+                    <div class="acc-mark" style="background:#10B981">B</div>
+                    <div class="acc-body"><div class="acc-name">Quinn</div><div class="acc-desc">+49 170 5678 9012 · 34 Chats</div></div>
+                    <span class="acc-dot online"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Chat 1: open -->
+            <div class="chat-card open">
+              <div class="chat-row">
+                <div class="chat-avatar has-pending">LK</div>
+                <div class="chat-center">
+                  <div class="chat-top-line">
+                    <span class="chat-name">Riley Kretschmer</span>
+                    <span class="chat-phone">+49 151 2847 1290</span>
+                    <span class="badge badge-accent"><span class="bdot"></span>Pending</span>
+                  </div>
+                  <div class="chat-subline">
+                    <span>via Avery</span>
+                    <span class="sep">·</span>
+                    <span>12 Msgs</span>
+                    <span class="sep">·</span>
+                    <span class="preview">"klingt interessant, wie viel zeit sollte ich da einplanen?"</span>
+                  </div>
+                </div>
+                <div class="chat-right-meta">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono)">2m</span>
+                </div>
+                <div class="chat-linkgroup">
+                  <a class="chat-link" title="In Close öffnen">CL</a>
+                  <a class="chat-link" title="In Timelines öffnen">TL</a>
+                </div>
+              </div>
+              <div class="chat-detail">
+                <div class="msg-stream">
+                  <div class="msg-date">— gestern, 14:22 —</div>
+                  <div class="msg out">Hey Riley, hab deinen Track zum Mentoring-Angebot gesehen, sauber aufgezogen. Wie läuft's gerade mit euren Closings?<div class="msg-time">14:22</div></div>
+                  <div class="msg in">danke! läuft ganz ok, aber wir könnten mehr volumen gebrauchen<div class="msg-time">14:35</div></div>
+                  <div class="msg out">Verstanden. Hatten letzten Monat mit einem ähnlichen Setup (Coaching-Bereich, 4-5 Closings/Monat baseline) eine Verdopplung in 6 Wochen. Nicht wegen mehr Ads sondern weil wir die Follow-up-Sequenz komplett umgebaut haben. Ist das ein Thema bei euch?<div class="msg-time">14:41</div></div>
+                  <div class="msg in">klingt interessant, wie viel zeit sollte ich da einplanen?<div class="msg-time">14:58</div></div>
+
+                  <div class="msg pending">
+                    <div class="pending-head">
+                      <span>✨</span>
+                      <span>Generated by Follow-up Agent · Reviewer OK</span>
+                    </div>
+                    <div class="pending-text" contenteditable>Nichts Großes. 20 Minuten reichen, um zu sehen ob das überhaupt Sinn macht für dich. Donnerstag 11 Uhr oder Freitag 15 Uhr — was passt besser?</div>
+                    <div class="pending-actions">
+                      <button class="btn btn-accent btn-sm">Jetzt senden</button>
+                      <button class="btn btn-sm">Splitten</button>
+                      <button class="btn btn-sm btn-ghost">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Neu
+                      </button>
+                      <button class="btn btn-sm btn-danger-ghost">Verwerfen</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="msg-instruction-bar">
+                  <input placeholder="Anweisung für Regenerate ('weniger pushy', 'mit Case Study', …)">
+                  <button class="btn btn-sm">Regenerieren</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat 2: thinking -->
+            <div class="chat-card">
+              <div class="chat-row">
+                <div class="chat-avatar">SR</div>
+                <div class="chat-center">
+                  <div class="chat-top-line">
+                    <span class="chat-name">Sandra Reiter</span>
+                    <span class="chat-phone">+49 172 404 8891</span>
+                    <span class="badge"><span class="bdot" style="background:var(--a-400)"></span>Thinking</span>
+                  </div>
+                  <div class="chat-subline">
+                    <span>via Avery 2</span>
+                    <span class="sep">·</span>
+                    <span>4 Msgs</span>
+                    <span class="sep">·</span>
+                    <span class="preview">"wieviel kostet das ungefähr?" — <span style="color:var(--a-400)">Specialist schreibt</span> <span class="typing-dots" style="vertical-align:middle"><span></span><span></span><span></span></span></span>
+                  </div>
+                </div>
+                <div class="chat-right-meta">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono)">8s</span>
+                </div>
+                <div class="chat-linkgroup">
+                  <a class="chat-link">CL</a>
+                  <a class="chat-link">TL</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat 3 -->
+            <div class="chat-card">
+              <div class="chat-row">
+                <div class="chat-avatar">FB</div>
+                <div class="chat-center">
+                  <div class="chat-top-line">
+                    <span class="chat-name">Felix Brandt</span>
+                    <span class="chat-phone">+49 160 5529 7102</span>
+                    <span class="badge badge-info"><span class="bdot"></span>Booked</span>
+                  </div>
+                  <div class="chat-subline">
+                    <span>via Avery</span>
+                    <span class="sep">·</span>
+                    <span>18 Msgs</span>
+                    <span class="sep">·</span>
+                    <span class="preview">"super, danke! bis donnerstag"</span>
+                  </div>
+                </div>
+                <div class="chat-right-meta">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono)">1h</span>
+                </div>
+                <div class="chat-linkgroup"><a class="chat-link">CL</a><a class="chat-link">TL</a></div>
+              </div>
+            </div>
+
+            <!-- Chat 4 -->
+            <div class="chat-card">
+              <div class="chat-row">
+                <div class="chat-avatar">NE</div>
+                <div class="chat-center">
+                  <div class="chat-top-line">
+                    <span class="chat-name">Nina Ebert</span>
+                    <span class="chat-phone">+49 151 9984 4120</span>
+                    <span class="badge badge-warn"><span class="bdot"></span>Paused · 2h</span>
+                  </div>
+                  <div class="chat-subline">
+                    <span>via Quinn</span>
+                    <span class="sep">·</span>
+                    <span>9 Msgs</span>
+                    <span class="sep">·</span>
+                    <span class="preview">"bin heute eingespannt, kann ich mich morgen melden?"</span>
+                  </div>
+                </div>
+                <div class="chat-right-meta">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono)">3h</span>
+                </div>
+                <div class="chat-linkgroup"><a class="chat-link">CL</a><a class="chat-link">TL</a></div>
+              </div>
+            </div>
+
+            <!-- Chat 5 -->
+            <div class="chat-card">
+              <div class="chat-row">
+                <div class="chat-avatar">MJ</div>
+                <div class="chat-center">
+                  <div class="chat-top-line">
+                    <span class="chat-name">Max Jentsch</span>
+                    <span class="chat-phone">+49 172 3381 9907</span>
+                    <span class="badge"><span class="bdot" style="background:var(--text-mute)"></span>Opener sent</span>
+                  </div>
+                  <div class="chat-subline">
+                    <span>via Sales</span>
+                    <span class="sep">·</span>
+                    <span>1 Msg</span>
+                    <span class="sep">·</span>
+                    <span class="preview">Wartet auf Antwort seit 6h</span>
+                  </div>
+                </div>
+                <div class="chat-right-meta">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono)">6h</span>
+                </div>
+                <div class="chat-linkgroup"><a class="chat-link">CL</a><a class="chat-link">TL</a></div>
+              </div>
+            </div>
+
+            <!-- Chat 6: skeleton loader demo -->
+            <div class="chat-card">
+              <div class="chat-row">
+                <div class="skel" style="width:34px;height:34px;border-radius:9px"></div>
+                <div class="chat-center">
+                  <div class="chat-top-line"><div class="skel" style="width:140px;height:14px"></div><div class="skel" style="width:90px;height:12px"></div></div>
+                  <div class="skel" style="width:70%;height:12px;margin-top:6px"></div>
+                </div>
+                <div class="skel" style="width:24px;height:12px"></div>
+                <div class="skel" style="width:52px;height:22px"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- DONE SECTION -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">
+              <span>Erledigte Chats</span>
+              <span class="count">1,089</span>
+            </div>
+            <div class="section-tools">
+              <button class="btn btn-sm btn-ghost" id="toggle-done-chats" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                <span id="toggle-done-chats-label">Einblenden</span>
+              </button>
+            </div>
+          </div>
+          <div class="empty" id="done-chats-empty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            Gebuchte, gestoppte und übergebene Chats erscheinen hier — ausgeblendet damit die aktive Liste übersichtlich bleibt.
+          </div>
+          <div class="done-list" id="done-chats-list" hidden>
+            <div class="done-row">
+              <div class="chat-avatar">FB</div>
+              <div class="done-main">
+                <div class="done-top">
+                  <span class="done-name">Felix Brandt</span>
+                  <span class="badge badge-ok"><span class="bdot"></span>Gebucht</span>
+                  <span class="done-meta">Di 15:20 · via Avery · 11 Nachrichten</span>
+                </div>
+                <div class="done-sub">Call: Do 17.04. · 14:30 · felix@brandt-agency.de · Bestätigung versendet</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" title="Reaktivieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+            <div class="done-row">
+              <div class="chat-avatar">NK</div>
+              <div class="done-main">
+                <div class="done-top">
+                  <span class="done-name">Nadine Klein</span>
+                  <span class="badge badge-muted"><span class="bdot"></span>Kein Interesse</span>
+                  <span class="done-meta">Mo 11:04 · via Quinn · 4 Nachrichten</span>
+                </div>
+                <div class="done-sub">„Danke, aktuell nicht relevant." — automatisch erkannt, 30-Tage-Re-Engagement geplant.</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" title="Reaktivieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+            <div class="done-row">
+              <div class="chat-avatar">JH</div>
+              <div class="done-main">
+                <div class="done-top">
+                  <span class="done-name">Jan Hoffmann</span>
+                  <span class="badge badge-info"><span class="bdot"></span>An Sales übergeben</span>
+                  <span class="done-meta">Mo 09:47 · via Avery 2 · 18 Nachrichten</span>
+                </div>
+                <div class="done-sub">Lead hot → Taylor. Setter-Flow beendet, Close-Pipeline: „Hot Qualified".</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" title="Reaktivieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+            <div class="done-row">
+              <div class="chat-avatar">RM</div>
+              <div class="done-main">
+                <div class="done-top">
+                  <span class="done-name">Ruben Maier</span>
+                  <span class="badge badge-err"><span class="bdot"></span>Gestoppt</span>
+                  <span class="done-meta">So 19:12 · via Sales · 2 Nachrichten</span>
+                </div>
+                <div class="done-sub">Manuell gestoppt — Grund: „Falscher Lead, dupliziert mit Marcel V."</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" title="Reaktivieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+            <div class="done-foot">
+              <button class="btn btn-sm btn-ghost">Alle 1.089 erledigten Chats anzeigen →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint">Shortcuts: <kbd>⌘K</kbd> suchen · <kbd>G D</kbd> Dashboard · <kbd>G C</kbd> Chats · <kbd>P</kbd> Pause · <kbd>/</kbd> Filter · Auto-Refresh alle 15s</div>
+
+      </div>
+    </div>
+
+    <!-- ===============================  ANALYTICS  =============================== -->
+    <div class="page" id="page-analytics">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Analytics <span class="serif">Performance</span></h1>
+            <div class="page-sub">Direkte und indirekte Buchungen, Reply Rates und Booking Rates nach WhatsApp-Account.</div>
+          </div>
+          <div class="section-tools">
+            <div class="chips" id="analytics-window-switch">
+              <button class="chip-btn" data-analytics-window="7d">7d</button>
+              <button class="chip-btn active" data-analytics-window="30d">30d</button>
+              <button class="chip-btn" data-analytics-window="total">Gesamt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="analytics-layout">
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-label">Direkt gebucht</div>
+              <div class="kpi-value" id="analytics-direct-booked">—</div>
+              <div class="kpi-delta" id="analytics-direct-delta"><span>Lädt…</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Indirekt gebucht</div>
+              <div class="kpi-value" id="analytics-indirect-booked">—</div>
+              <div class="kpi-delta" id="analytics-indirect-delta"><span>Lädt…</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Gesamt gebucht</div>
+              <div class="kpi-value" id="analytics-total-booked">—</div>
+              <div class="kpi-delta" id="analytics-total-delta"><span>Lädt…</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Gesamt Reply Rate</div>
+              <div class="kpi-value" id="analytics-reply-rate">—<span class="unit">%</span></div>
+              <div class="kpi-delta" id="analytics-reply-delta"><span>Lädt…</span></div>
+            </div>
+          </div>
+
+          <div class="analytics-meta" id="analytics-meta">
+            <span>Fenster: 30d</span>
+            <span>Attribution: erster Outbound-Account</span>
+            <span>Indirekt: Handoff + Sales-Signal</span>
+          </div>
+
+          <div class="empty" id="analytics-empty">
+            <div class="empty-icon">…</div>
+            Analytics werden geladen.
+          </div>
+
+          <div id="analytics-content" hidden>
+            <div class="analytics-grid">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">Booking Mix</div>
+                  <div class="card-sub" id="analytics-mix-sub">Direkt vs. indirekt</div>
+                </div>
+                <div class="card-body">
+                  <div class="analytics-mix" id="analytics-mix-cards">
+                    <div class="analytics-mix-block">
+                      <div class="analytics-mix-label">Direkt</div>
+                      <div class="analytics-mix-value">—</div>
+                    </div>
+                    <div class="analytics-mix-block">
+                      <div class="analytics-mix-label">Indirekt</div>
+                      <div class="analytics-mix-value">—</div>
+                    </div>
+                  </div>
+                  <div class="analytics-note-list" id="analytics-definition-notes">
+                    <div class="analytics-note">Definitionen werden geladen.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">Direkt gebucht nach Setter</div>
+                  <div class="card-sub">AppointmentRecord · windowed</div>
+                </div>
+                <div class="card-body" id="analytics-direct-by-setter">
+                  <div class="empty"><div class="empty-icon">…</div>Setter-Performance wird geladen.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">LinkedIn & Skool</div>
+                  <div class="card-sub">Browser-Copilot · kontaktiert, weitergeschrieben, Termine</div>
+                </div>
+                <div class="card-body" id="analytics-browser-channels">
+                  <div class="empty"><div class="empty-icon">…</div>Browser-Performance wird geladen.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Performance pro Account</div>
+                <div class="card-sub">Reply Rate sowie Booking Rate von kontaktierten Leads und Replies</div>
+              </div>
+              <div class="card-body">
+                <div class="analytics-table-wrap">
+                  <table class="analytics-table">
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Kontaktiert</th>
+                        <th>Replies</th>
+                        <th>Reply Rate</th>
+                        <th>Direkt</th>
+                        <th>Indirekt</th>
+                        <th>Booking Rate · kontaktiert</th>
+                        <th>Booking Rate · Replies</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analytics-per-account">
+                      <tr>
+                        <td colspan="8" style="padding:24px;text-align:center;color:var(--text-mute)">Daten werden geladen.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===============================  SANDBOX  =============================== -->
+    <div class="page" id="page-sandbox">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Sandbox <span class="serif">testen</span></h1>
+            <div class="page-sub">Prompt und Agent-Routing testen ohne echten Send. Keine Leads in der Close-DB werden berührt.</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active">Live Chat</button>
+          <button class="tab">Batch · 7 Szenarien</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head">
+                <div class="card-title">Simulierter Chat</div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm btn-ghost">Reset</button>
+                  <button class="btn btn-sm btn-ghost">Export</button>
+                </div>
+              </div>
+              <div class="sandbox-chat">
+                <div class="msg out">Hey Max, hab deinen Content zur Social Media Agentur gesehen, guter Output. Wie läufts gerade mit den neuen Retainer-Kunden?<div class="msg-time">12:14 · Opener</div></div>
+                <div class="msg in">naja, akquise ist halt zäh bei uns gerade<div class="msg-time">12:15</div></div>
+                <div class="msg out">Glaub ich dir. Was wär für dich denn realistisch — 3 neue Kunden pro Monat, 5? Wir haben bei JM Vision von 4k auf 400k/Monat in 18 Monaten skaliert, da war das Bottleneck auch nicht die Leads sondern die Conversion.<div class="msg-time">12:16 · Follow-up · Reviewer OK</div></div>
+                <div class="msg in">5 pro monat wäre geil. was kostet denn sowas?<div class="msg-time">12:18</div></div>
+                <div class="msg thinking">
+                  <span style="font-size:11px;color:var(--text-mute);font-family:var(--font-mono);letter-spacing:0.04em">SPECIALIST · GEMINI 3</span>
+                  <div style="margin-top:6px"><span class="typing-dots"><span></span><span></span><span></span></span></div>
+                </div>
+              </div>
+              <div class="compose" style="margin:0 12px 12px">
+                <input placeholder="Als Lead tippen — Enter zum Senden">
+                <button class="btn btn-accent btn-sm">Senden</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Lead-Persona</div></div>
+            <div class="card-body">
+              <div class="field">
+                <label class="field-label">NAME</label>
+                <input class="input" value="Max Jentsch">
+              </div>
+              <div class="field">
+                <label class="field-label">NISCHE</label>
+                <input class="input" value="Social Media Agentur">
+              </div>
+              <div class="field">
+                <label class="field-label">SENDER</label>
+                <select class="input"><option>Avery · +49 151 •• 42</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label">TOUCHPOINTS</label>
+                <div class="slider-group">
+                  <div class="slider-track"><div class="slider-fill" style="width:30%"></div><div class="slider-handle" style="left:30%"></div></div>
+                  <div class="slider-value">3</div>
+                </div>
+              </div>
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--text-mute);line-height:1.8">
+                ROUTE → <span style="color:var(--a-400)">follow_up</span><br>
+                AGENT → <span style="color:var(--text)">Specialist</span><br>
+                REVIEWER → <span style="color:var(--ok)">pass</span><br>
+                LATENCY → <span style="color:var(--text)">2.8s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===============================  RESOURCES  =============================== -->
+    <div class="page" id="page-resources">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Ressourcen <span class="serif">Bibliothek</span></h1>
+            <div class="page-sub">Videos, VSLs und Trainings, die der Bot kontextbasiert im Chat vorschlägt.</div>
+          </div>
+          <button class="btn btn-accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Neue Ressource
+          </button>
+        </div>
+
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">Skalierungs-Framework VSL</div>
+              <span class="kind-pill kind-vsl">VSL</span>
+            </div>
+            <div class="res-url">setter.example.com/vsl/skalierung</div>
+            <div class="res-sum">12 Min VSL zum Framework. Nutzen wenn Lead konkret nach Ablauf fragt oder skeptisch ist.</div>
+            <div class="res-tags"><span class="res-tag">skalierung</span><span class="res-tag">framework</span><span class="res-tag">einwand</span></div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">JM Vision · 4k → 400k</div>
+              <span class="kind-pill kind-youtube">YouTube</span>
+            </div>
+            <div class="res-url">youtube.com/watch?v=jmvision-case</div>
+            <div class="res-sum">18 Min Case Study. Perfekt wenn Lead im Coaching-Bereich ist und Social Proof braucht.</div>
+            <div class="res-tags"><span class="res-tag">case</span><span class="res-tag">coaching</span><span class="res-tag">skalierung</span></div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">Onboarding Playbook</div>
+              <span class="kind-pill kind-notion">Notion</span>
+            </div>
+            <div class="res-url">notion.so/agentur-c/onboarding</div>
+            <div class="res-sum">Detaillierter Step-by-Step Ablauf nach dem Call. Nur nach Booking teilen.</div>
+            <div class="res-tags"><span class="res-tag">nach-booking</span><span class="res-tag">prozess</span></div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">IBSS Intensive Training</div>
+              <span class="kind-pill kind-training">Training</span>
+            </div>
+            <div class="res-url">skool.com/agentur-c/ibss</div>
+            <div class="res-sum">Für Leads die tiefer einsteigen wollen bevor sie buchen. Frei zugänglich.</div>
+            <div class="res-tags"><span class="res-tag">training</span><span class="res-tag">skool</span><span class="res-tag">deep-dive</span></div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">Persox Case Deep Dive</div>
+              <span class="kind-pill kind-youtube">YouTube</span>
+            </div>
+            <div class="res-url">youtube.com/watch?v=persox-case</div>
+            <div class="res-sum">Wie Persox von 5k auf 250k skaliert hat. Best für Leads mit Agentur-Hintergrund.</div>
+            <div class="res-tags"><span class="res-tag">case</span><span class="res-tag">agentur</span></div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-card-head">
+              <div class="res-title">Preis & Conditions PDF</div>
+              <span class="kind-pill kind-other">PDF</span>
+            </div>
+            <div class="res-url">drive.example.com/preise.pdf</div>
+            <div class="res-sum">Nur auf explizite Anfrage teilen. Nicht proaktiv anbieten.</div>
+            <div class="res-tags"><span class="res-tag">preis</span><span class="res-tag">restricted</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===============================  ARCHIVE  =============================== -->
+    <div class="page" id="page-archive">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Archiv</h1>
+            <div class="page-sub">Chats, die nicht mehr aktiv bearbeitet werden. Können bei Bedarf wiederhergestellt werden.</div>
+          </div>
+        </div>
+        <div class="empty">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          </div>
+          Noch keine archivierten Chats.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===============================  QA & HEALTH  =============================== -->
+    <div class="page" id="page-qa">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">QA <span class="serif">&amp; Health</span></h1>
+            <div class="page-sub">System-Health, Policy-Checks und Message-Feedback auf einen Blick.</div>
+          </div>
+          <button class="btn btn-accent" id="qa-run-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Alle Tests starten
+          </button>
+        </div>
+
+        <!-- Health KPIs -->
+        <div class="kpi-row" style="margin-bottom:16px">
+          <div class="kpi">
+            <div class="kpi-label">Systeme OK</div>
+            <div class="kpi-val" id="qa-ok-count">7<span class="kpi-unit"> / 9</span></div>
+            <div class="kpi-delta ok"><span class="bdot"></span>zuletzt getestet vor 2 min</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Feedback gesamt</div>
+            <div class="kpi-val" id="qa-fb-total">128</div>
+            <div class="kpi-delta">davon <strong style="color:var(--ok)">88 ✓</strong> · <strong style="color:var(--err)">40 ✗</strong></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Msgs gesendet heute</div>
+            <div class="kpi-val" id="qa-sent-today">47</div>
+            <div class="kpi-delta">pending <strong id="qa-pending">3</strong> · failed <strong id="qa-failed">0</strong></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Policy-Guardrails</div>
+            <div class="kpi-val"><span class="badge badge-ok" style="font-size:14px"><span class="bdot"></span>aktiv</span></div>
+            <div class="kpi-delta">5 Regeln · clean-pass ✓</div>
+          </div>
+        </div>
+
+        <div class="two-col" style="grid-template-columns: 1.4fr 1fr">
+          <!-- System Health Grid -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">System Health</div>
+              <div class="card-sub" id="qa-last-run">zuletzt: gerade eben</div>
+            </div>
+            <div class="card-body" id="qa-results" style="display:flex;flex-direction:column;gap:1px;background:var(--border);padding:0;border-radius:var(--r-sm);overflow:hidden">
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Database</div><div class="qa-sub">SQLite · 1.847 leads · 48.2 MB</div></div>
+                <div class="qa-metric">ok</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Close API</div><div class="qa-sub">Smart View · 1 lead · 340ms</div></div>
+                <div class="qa-metric">340ms</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Timelines API</div><div class="qa-sub">4 WhatsApp Accounts · 180ms</div></div>
+                <div class="qa-metric">180ms</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Gemini 3 Flash</div><div class="qa-sub">JSON gen · gemini-3-flash · 2.8s</div></div>
+                <div class="qa-metric">2.8s</div>
+              </div>
+              <div class="qa-row warn">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Calendly</div><div class="qa-sub">Nur 2 Slots verfügbar (72h) · 620ms</div></div>
+                <div class="qa-metric">620ms</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Webhook</div><div class="qa-sub">Timelines → /webhooks/timelines/incoming</div></div>
+                <div class="qa-metric">active</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Cron Jobs</div><div class="qa-sub">Schedule runs every 5 min</div></div>
+                <div class="qa-metric">ok</div>
+              </div>
+              <div class="qa-row ok">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Policy Guards</div><div class="qa-sub">5/5 Regex-Tests bestanden</div></div>
+                <div class="qa-metric">5/5</div>
+              </div>
+              <div class="qa-row err">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                <div class="qa-main"><div class="qa-name">Gemini Fallback</div><div class="qa-sub">Quota-Check fehlgeschlagen · ältere Retries inspect</div></div>
+                <div class="qa-metric">error</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Policy Test -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Policy-Regex Tests</div>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+              <div class="policy-row pass">
+                <span class="policy-verdict">PASS</span>
+                <span class="policy-text">„Hey, wie läuft es bei euch aktuell?"</span>
+                <span class="policy-expect">clean → erlaubt ✓</span>
+              </div>
+              <div class="policy-row block">
+                <span class="policy-verdict">BLOCK</span>
+                <span class="policy-text">„Ich sehe du bist in der Pipeline"</span>
+                <span class="policy-expect">crm_leak → blockiert ✓</span>
+              </div>
+              <div class="policy-row block">
+                <span class="policy-verdict">BLOCK</span>
+                <span class="policy-text">„Wegen des Coaching-Themas wollte ich fragen"</span>
+                <span class="policy-expect">awkward_copy → blockiert ✓</span>
+              </div>
+              <div class="policy-row block">
+                <span class="policy-verdict">BLOCK</span>
+                <span class="policy-text">„Magst du vielleicht mal darüber sprechen?"</span>
+                <span class="policy-expect">needy → blockiert ✓</span>
+              </div>
+              <div class="policy-row block">
+                <span class="policy-verdict">BLOCK</span>
+                <span class="policy-text">„Hey [Dein Name], schau dir das an"</span>
+                <span class="policy-expect">placeholder → blockiert ✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message Feedback Log -->
+        <div class="section" style="margin-top:16px">
+          <div class="section-head">
+            <div class="section-title">
+              <span>Message Feedback</span>
+              <span class="count" id="qa-fb-count">24 neu</span>
+            </div>
+            <div class="section-tools">
+              <button class="btn btn-sm btn-ghost" data-fb-filter="all">Alle</button>
+              <button class="btn btn-sm btn-ghost active" data-fb-filter="flagged">Geflaggt</button>
+              <button class="btn btn-sm btn-ghost" data-fb-filter="note">Notizen</button>
+            </div>
+          </div>
+          <div class="fb-list" id="qa-fb-list">
+            <div class="fb-row flagged">
+              <span class="fb-badge err"><span class="bdot"></span>flagged</span>
+              <div class="fb-body">
+                <div class="fb-snippet">„Na, hast du schon mal über sowas nachgedacht oder ist das eher nicht dein Ding?"</div>
+                <div class="fb-meta">Avery → Jan Hoffmann · gestern 17:22 · Reviewer: Taylor · „zu weich, nicht verbindlich"</div>
+              </div>
+            </div>
+            <div class="fb-row note">
+              <span class="fb-badge info"><span class="bdot"></span>note</span>
+              <div class="fb-body">
+                <div class="fb-snippet">„Verstanden. 20 Minuten reichen, um zu sehen ob das Sinn macht — Do 11 Uhr oder Fr 15 Uhr?"</div>
+                <div class="fb-meta">Avery 2 → Tobias Schmitt · heute 12:05 · Reviewer: Quinn · „Timing-Framing super, als Pattern speichern"</div>
+              </div>
+            </div>
+            <div class="fb-row good">
+              <span class="fb-badge ok"><span class="bdot"></span>good</span>
+              <div class="fb-body">
+                <div class="fb-snippet">„Hey Sarah, Glückwunsch zum Launch! Wie läuft's mit dem neuen Positioning bisher?"</div>
+                <div class="fb-meta">Quinn → Sarah Petrov · heute 09:47 · Auto-ok durch Reviewer</div>
+              </div>
+            </div>
+            <div class="fb-row flagged">
+              <span class="fb-badge err"><span class="bdot"></span>flagged</span>
+              <div class="fb-body">
+                <div class="fb-snippet">„Ich sehe du bist in der Close-Pipeline unter 'Hot'. Können wir kurz sprechen?"</div>
+                <div class="fb-meta">Avery → Felix Brandt · Mo 14:11 · Policy: crm_leak → auto-blockiert, Reviewer bestätigt</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===============================  SETTINGS  =============================== -->
+    <div class="page" id="page-settings">
+      <div class="page-body">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Einstellungen</h1>
+            <div class="page-sub">Scope, Kapazität, WhatsApp-Accounts und System-Gesundheit.</div>
+          </div>
+        </div>
+
+        <div class="two-col" style="grid-template-columns: 1.5fr 1fr">
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <div class="card">
+              <div class="card-head"><div class="card-title">Outbound Scope</div></div>
+              <div class="card-body">
+                <div class="field">
+                  <label class="field-label">CLOSE SMART VIEW ID</label>
+                  <input class="input" value="save_REPLACE_ME">
+                </div>
+                <div class="field">
+                  <label class="field-label">OUTBOUND KAPAZITÄT</label>
+                  <div class="slider-group">
+                    <div class="slider-track"><div class="slider-fill" style="width:70%"></div><div class="slider-handle" style="left:70%"></div></div>
+                    <div class="slider-value">70%</div>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-mute);margin-top:6px;font-family:var(--font-mono)">≈ 28 neue Chats / Tag über 4 aktive Accounts</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div class="card-title">WhatsApp Accounts</div></div>
+              <div>
+                <div class="acct-row">
+                  <div class="acct-avatar">M</div>
+                  <div class="acct-meta">
+                    <div class="acct-name">Avery · primary@example.com</div>
+                    <div class="acct-sub">+49 151 •• 42 · aktiv seit 14 Mo</div>
+                  </div>
+                  <div class="acct-bar-wrap"><div class="acct-bar" style="width:82%"></div></div>
+                  <div class="acct-stat">
+                    <div class="acct-stat-val">12 / 15</div>
+                    <div class="acct-stat-label">heute</div>
+                  </div>
+                  <div class="switch on"></div>
+                </div>
+                <div class="acct-row">
+                  <div class="acct-avatar">M2</div>
+                  <div class="acct-meta">
+                    <div class="acct-name">Avery 2 · warmup-1@example.com</div>
+                    <div class="acct-sub">+49 151 •• 87 · warmup (21 d)</div>
+                  </div>
+                  <div class="acct-bar-wrap"><div class="acct-bar warn" style="width:60%"></div></div>
+                  <div class="acct-stat">
+                    <div class="acct-stat-val">3 / 5</div>
+                    <div class="acct-stat-label">heute</div>
+                  </div>
+                  <div class="switch on"></div>
+                </div>
+                <div class="acct-row">
+                  <div class="acct-avatar">B</div>
+                  <div class="acct-meta">
+                    <div class="acct-name">Quinn · warmup-2@example.com</div>
+                    <div class="acct-sub">+49 172 •• 03 · aktiv seit 8 Mo</div>
+                  </div>
+                  <div class="acct-bar-wrap"><div class="acct-bar" style="width:47%"></div></div>
+                  <div class="acct-stat">
+                    <div class="acct-stat-val">7 / 15</div>
+                    <div class="acct-stat-label">heute</div>
+                  </div>
+                  <div class="switch on"></div>
+                </div>
+                <div class="acct-row">
+                  <div class="acct-avatar" style="opacity:0.5">S</div>
+                  <div class="acct-meta">
+                    <div class="acct-name" style="color:var(--text-mute)">Sales · sales@example.com</div>
+                    <div class="acct-sub">+49 160 •• 19 · disconnected</div>
+                  </div>
+                  <div class="acct-bar-wrap"><div class="acct-bar err" style="width:0%"></div></div>
+                  <div class="acct-stat">
+                    <div class="acct-stat-val" style="color:var(--text-mute)">0 / 15</div>
+                    <div class="acct-stat-label">heute</div>
+                  </div>
+                  <div class="switch"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <div class="card-head"><div class="card-title">Reply Rate · 7d</div></div>
+              <div class="card-body">
+                <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px">
+                  <div style="font-family:var(--font-mono);font-size:34px;font-weight:500;letter-spacing:-0.03em">31<span style="font-size:16px;color:var(--text-mute)">%</span></div>
+                  <span class="badge badge-err"><span class="bdot"></span>−2.1</span>
+                </div>
+                <!-- Mini-chart -->
+                <svg width="100%" height="60" viewBox="0 0 260 60" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stop-color="#4B8AFF" stop-opacity="0.35"/>
+                      <stop offset="1" stop-color="#4B8AFF" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0,30 L33,25 L66,34 L99,20 L132,28 L165,18 L198,26 L231,15 L260,22 L260,60 L0,60 Z" fill="url(#g1)"/>
+                  <polyline points="0,30 33,25 66,34 99,20 132,28 165,18 198,26 231,15 260,22" fill="none" stroke="#4B8AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-faint);margin-top:6px">
+                  <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div class="card-title">System</div></div>
+              <div class="card-body sys-list">
+                <div class="sys-row"><span>Timelines</span><span class="badge badge-ok"><span class="bdot"></span>connected</span></div>
+                <div class="sys-row"><span>Close CRM</span><span class="badge badge-ok"><span class="bdot"></span>connected</span></div>
+                <div class="sys-row"><span>Calendly</span><span class="badge badge-ok"><span class="bdot"></span>connected</span></div>
+                <div class="sys-row"><span>Gemini 3 Flash</span><span class="badge badge-ok"><span class="bdot"></span>2.8s avg</span></div>
+                <div class="sys-row"><span>DB</span><span class="sys-val">SQLite · 48.2 MB</span></div>
+                <div class="sys-row"><span>Uptime</span><span class="sys-val">14d 3h</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Nav switch
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const page = btn.dataset.page;
+      if (!page) return;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const LABELS = { production:'Dashboard', chats:'Chats', queue:'Queue', analytics:'Analytics', sandbox:'Sandbox', qa:'QA & Health', resources:'Ressourcen', archive:'Archiv', settings:'Einstellungen' };
+      document.getElementById('crumb-current').textContent = LABELS[page] || page;
+
+      if (page === 'chats' || page === 'queue') {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const prod = document.getElementById('page-production');
+        prod.classList.add('active');
+        prod.setAttribute('data-filter', page);
+        const target = prod.querySelector('[data-section="' + page + '"]');
+        if (target) {
+          const rect = target.getBoundingClientRect();
+          const topbarH = document.querySelector('.topbar')?.offsetHeight || 0;
+          const y = window.scrollY + rect.top - topbarH - 20;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + page);
+      if (target) {
+        target.classList.add('active');
+        if (page === 'production') target.removeAttribute('data-filter');
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  // Chat card toggle
+  document.querySelectorAll('.chat-card .chat-row').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.chat-link') || e.target.closest('button')) return;
+      row.parentElement.classList.toggle('open');
+    });
+  });
+
+  // Sandbox tabs
+  document.querySelectorAll('.tabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      t.parentElement.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+
+  // Chip filters
+  document.querySelectorAll('.chips').forEach(group => {
+    group.querySelectorAll('.chip-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        group.querySelectorAll('.chip-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+      });
+    });
+  });
+
+  // Animated KPI counters
+  function animateNumber(el, to) {
+    const duration = 900;
+    const start = performance.now();
+    const from = 0;
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (to - from) * eased);
+      el.firstChild.textContent = val.toLocaleString('de-DE');
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll('.kpi-value').forEach(el => {
+    const raw = el.firstChild.textContent.replace(/[^0-9]/g, '');
+    const n = parseInt(raw);
+    if (!isNaN(n) && n > 0) animateNumber(el, n);
+  });
+
+  // Theme toggle
+  (function(){
+    const STORAGE_KEY = 'setter-theme';
+    const root = document.documentElement;
+    const btn = document.getElementById('theme-toggle');
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : system);
+    btn && btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem(STORAGE_KEY, next);
+    });
+  })();
+
+  // System pause/resume toggle
+  (function(){
+    const STORAGE_KEY = 'setter-system-state';
+    const pill = document.getElementById('system-status-pill');
+    const pillLabel = document.getElementById('system-status-label');
+    const btn = document.getElementById('system-toggle-btn');
+    const btnLabel = document.getElementById('system-toggle-label');
+    const btnIcon = document.getElementById('system-toggle-icon');
+    if (!btn) return;
+    const ICON_PAUSE = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    const ICON_PLAY  = '<polygon points="6 4 20 12 6 20 6 4"/>';
+    function render(state) {
+      const paused = state === 'paused';
+      pill.classList.toggle('paused', paused);
+      pillLabel.textContent = paused ? 'Pausiert' : 'System läuft';
+      btnLabel.textContent = paused ? 'Fortsetzen' : 'Pause';
+      btnIcon.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+    }
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'paused') render('paused');
+    btn.addEventListener('click', () => {
+      const next = pill.classList.contains('paused') ? 'running' : 'paused';
+      render(next);
+      localStorage.setItem(STORAGE_KEY, next);
+    });
+  })();
+  // Done chats toggle
+  (function(){
+    const btn = document.getElementById('toggle-done-chats');
+    const lbl = document.getElementById('toggle-done-chats-label');
+    const empty = document.getElementById('done-chats-empty');
+    const list  = document.getElementById('done-chats-list');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      const next = !open;
+      btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+      lbl.textContent = next ? 'Ausblenden' : 'Einblenden';
+      empty.hidden = next;
+      list.hidden  = !next;
+    });
+  })();
+  // System split-button menu
+  (function(){
+    const btn = document.getElementById('system-menu-btn');
+    const menu = document.getElementById('system-menu');
+    if (!btn || !menu) return;
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !menu.hidden;
+      if (open) return close();
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+    menu.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        close();
+        // Real app would wire these; for prototype just flash a toast stub
+        console.log('[system-menu]', item.dataset.action);
+      });
+    });
+  })();
+  // User chip menu
+  // ── Brand / Tool switcher ───────────────────────────────────
+  (function(){
+    const brand = document.getElementById('brand-switcher');
+    const menu = document.getElementById('tool-menu');
+    if (!brand || !menu) return;
+    function close() { menu.hidden = true; brand.setAttribute('aria-expanded','false'); }
+    function open()  { menu.hidden = false; brand.setAttribute('aria-expanded','true'); }
+    brand.addEventListener('click', (e) => {
+      if (e.target.closest('.tool-item')) return;
+      e.stopPropagation();
+      menu.hidden ? open() : close();
+    });
+    brand.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu.hidden ? open() : close(); }
+      if (e.key === 'Escape') close();
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !brand.contains(e.target)) close();
+    });
+    // Close after clicking an external tool (native link navigation still happens)
+    menu.querySelectorAll('.tool-item').forEach(item => {
+      item.addEventListener('click', () => setTimeout(close, 100));
+    });
+  })();
+
+  // Accounts filter (chat section) ────────────────────────────
+  (function(){
+    const btn = document.getElementById('accounts-btn');
+    const menu = document.getElementById('accounts-menu');
+    if (!btn || !menu) return;
+    function close() { menu.hidden = true; btn.setAttribute('aria-expanded','false'); }
+    function open()  { menu.hidden = false; btn.setAttribute('aria-expanded','true'); }
+    btn.addEventListener('click', (e) => {
+      if (e.target.closest('.menu')) return;
+      e.stopPropagation();
+      menu.hidden ? open() : close();
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !btn.contains(e.target) && !menu.contains(e.target)) close();
+    });
+    menu.querySelectorAll('[data-acc-toggle]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const active = [...menu.querySelectorAll('[data-acc-toggle]:checked')].length;
+        const total  = menu.querySelectorAll('[data-acc-toggle]').length;
+        const lbl = btn.querySelector('.accounts-count');
+        if (lbl) lbl.textContent = active === total ? 'Alle' : active + '/' + total;
+      });
+    });
+  })();
+
+  (function(){
+    const chip = document.getElementById('user-chip');
+    const menu = document.getElementById('user-menu');
+    const themeLbl = document.getElementById('user-theme-label');
+    if (!chip || !menu) return;
+    function setThemeLabel() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      if (themeLbl) themeLbl.textContent = cur === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+    setThemeLabel();
+    function close() { menu.hidden = true; chip.setAttribute('aria-expanded','false'); }
+    function open()  { menu.hidden = false; chip.setAttribute('aria-expanded','true'); setThemeLabel(); }
+    chip.addEventListener('click', (e) => {
+      if (e.target.closest('.menu')) return;
+      e.stopPropagation();
+      menu.hidden ? open() : close();
+    });
+    chip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu.hidden ? open() : close(); }
+      if (e.key === 'Escape') close();
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !chip.contains(e.target)) close();
+    });
+    menu.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const action = item.dataset.action;
+        if (action === 'theme') {
+          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = cur === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', next);
+          setThemeLabel();
+          return;
+        }
+        if (action === 'logout') {
+          window.location.href = 'https://app.example.com/api/auth/logout';
+          return;
+        }
+        close();
+        console.log('[user-menu]', action);
+      });
+    });
+  })();
+  // Command palette (searchbar)
+  (function(){
+    const openers = [document.getElementById('searchbar')];
+    // build palette lazily
+    let overlay;
+    function build() {
+      if (overlay) return overlay;
+      overlay = document.createElement('div');
+      overlay.id = 'cmd-palette';
+      overlay.innerHTML = `
+        <div class="cmd-backdrop"></div>
+        <div class="cmd-panel" role="dialog" aria-label="Suche">
+          <div class="cmd-input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="cmd-input" placeholder="Lead, Command oder Shortcut…" autocomplete="off">
+            <span class="kbd">Esc</span>
+          </div>
+          <div class="cmd-body" id="cmd-body"></div>
+          <div class="cmd-foot">
+            <span><span class="kbd">↑↓</span> navigieren</span>
+            <span><span class="kbd">↵</span> öffnen</span>
+            <span><span class="kbd">Esc</span> schließen</span>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.querySelector('.cmd-backdrop').addEventListener('click', close);
+      return overlay;
+    }
+    const ITEMS = [
+      { grp:'Leads', icon:'user',   title:'Tobias Schmitt',       sub:'Live · Avery · 4 Msgs'       , action:()=>console.log('open lead')},
+      { grp:'Leads', icon:'user',   title:'Riley Wehner',          sub:'Pending Review · Follow-up',  action:()=>console.log('open lead')},
+      { grp:'Leads', icon:'user',   title:'Sarah Petrov',         sub:'Wartet auf Antwort · 3h',    action:()=>console.log('open lead')},
+      { grp:'Commands', icon:'pause', title:'System pausieren',    sub:'P',                          action:()=>document.getElementById('system-toggle-btn')?.click()},
+      { grp:'Commands', icon:'moon',  title:'Theme umschalten',    sub:'Dark ↔ Light',                action:()=>document.getElementById('theme-toggle')?.click()},
+      { grp:'Commands', icon:'trash', title:'Queue leeren',        sub:'Gefahrenzone',               action:()=>alert('Queue leeren — Bestätigung nötig')},
+      { grp:'Navigation', icon:'home',  title:'Dashboard',         sub:'G D',  action:()=>document.querySelector('[data-page="production"]').click()},
+      { grp:'Navigation', icon:'chat',  title:'Chats',             sub:'G C',  action:()=>document.querySelector('[data-page="chats"]').click()},
+      { grp:'Navigation', icon:'queue', title:'Queue',             sub:'G Q',  action:()=>document.querySelector('[data-page="queue"]').click()},
+      { grp:'Navigation', icon:'bar',   title:'Analytics',         sub:'G A',  action:()=>document.querySelector('[data-page="analytics"]').click()},
+      { grp:'Navigation', icon:'gear',  title:'Einstellungen',     sub:'G S',  action:()=>document.querySelector('[data-page="settings"]').click()},
+    ];
+    const ICONS = {
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+      pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+      home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+      queue:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+      bar: '<path d="M4 19h16"/><rect x="6" y="10" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="9" rx="1"/><rect x="16" y="4" width="3" height="12" rx="1"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    };
+    let activeIdx = 0;
+    function render(filter) {
+      const body = document.getElementById('cmd-body');
+      const q = (filter || '').toLowerCase().trim();
+      const filtered = ITEMS.filter(i => !q || i.title.toLowerCase().includes(q) || i.grp.toLowerCase().includes(q));
+      if (!filtered.length) { body.innerHTML = '<div class="cmd-empty">Keine Treffer</div>'; return; }
+      activeIdx = Math.min(activeIdx, filtered.length - 1);
+      const groups = {};
+      filtered.forEach((it,i) => { (groups[it.grp] = groups[it.grp] || []).push({...it, _i:i}); });
+      let html = '';
+      Object.keys(groups).forEach(g => {
+        html += `<div class="cmd-grp">${g}</div>`;
+        groups[g].forEach(it => {
+          html += `<button class="cmd-item ${it._i===activeIdx?'active':''}" data-idx="${it._i}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[it.icon]||''}</svg>
+            <span class="cmd-title">${it.title}</span>
+            <span class="cmd-sub">${it.sub}</span>
+          </button>`;
+        });
+      });
+      body.innerHTML = html;
+      body._filtered = filtered;
+      body.querySelectorAll('.cmd-item').forEach(el => {
+        el.addEventListener('click', () => { run(filtered[+el.dataset.idx]); });
+        el.addEventListener('mouseenter', () => {
+          activeIdx = +el.dataset.idx;
+          body.querySelectorAll('.cmd-item').forEach(n => n.classList.toggle('active', +n.dataset.idx === activeIdx));
+        });
+      });
+    }
+    function run(item) { if (!item) return; close(); setTimeout(() => item.action(), 50); }
+    function open()  {
+      build();
+      overlay.classList.add('open');
+      const input = document.getElementById('cmd-input');
+      input.value = '';
+      activeIdx = 0;
+      render('');
+      setTimeout(() => input.focus(), 20);
+    }
+    function close() {
+      if (overlay) overlay.classList.remove('open');
+    }
+    openers.forEach(o => o && o.addEventListener('click', open));
+    openers.forEach(o => o && o.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    }));
+    document.addEventListener('keydown', (e) => {
+      // Cmd/Ctrl-K opens
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault(); open(); return;
+      }
+      if (!overlay || !overlay.classList.contains('open')) return;
+      if (e.key === 'Escape') { close(); return; }
+      const body = document.getElementById('cmd-body');
+      const filtered = body?._filtered || [];
+      if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % filtered.length; render(document.getElementById('cmd-input').value); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; render(document.getElementById('cmd-input').value); }
+      else if (e.key === 'Enter') { e.preventDefault(); run(filtered[activeIdx]); }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'cmd-input') { activeIdx = 0; render(e.target.value); }
+    });
+  })();
+
+  // ── QA page: mock interactions ──────────────────────────────
+  (function(){
+    const runBtn = document.getElementById('qa-run-btn');
+    const lastRun = document.getElementById('qa-last-run');
+    if (runBtn) {
+      runBtn.addEventListener('click', () => {
+        const rows = document.querySelectorAll('#qa-results .qa-row');
+        runBtn.disabled = true;
+        const originalHTML = runBtn.innerHTML;
+        runBtn.innerHTML = '<svg style="animation:spin 0.8s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Teste …';
+        rows.forEach((r, i) => {
+          setTimeout(() => {
+            const prev = r.style.background;
+            r.style.transition = 'background 240ms var(--ease)';
+            r.style.background = 'var(--a-glow)';
+            setTimeout(() => { r.style.background = prev; }, 320);
+          }, i * 130);
+        });
+        setTimeout(() => {
+          runBtn.disabled = false;
+          runBtn.innerHTML = originalHTML;
+          if (lastRun) lastRun.textContent = 'zuletzt: gerade eben';
+        }, rows.length * 130 + 400);
+      });
+    }
+
+    // Feedback filter
+    document.querySelectorAll('[data-fb-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-fb-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.fbFilter;
+        document.querySelectorAll('#qa-fb-list .fb-row').forEach(row => {
+          if (f === 'all') { row.style.display = ''; return; }
+          row.style.display = row.classList.contains(f) ? '' : 'none';
+        });
+      });
+    });
+    // default: flagged-only at load
+    const defaultBtn = document.querySelector('[data-fb-filter="flagged"]');
+    if (defaultBtn) defaultBtn.click();
+  })();
+</script>
+</body>
+</html>

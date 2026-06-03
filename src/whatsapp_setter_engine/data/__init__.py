@@ -1,0 +1,2 @@
+"""Embedded data catalogs."""
+

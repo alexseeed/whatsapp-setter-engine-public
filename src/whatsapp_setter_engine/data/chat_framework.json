@@ -1,0 +1,33 @@
+{
+  "principles": [
+    "Respect explicit stop signals immediately.",
+    "Do not send follow-ups to leads that have not replied.",
+    "Keep replies brief and relevant to the lead's last message.",
+    "Use only configured booking links or verified availability.",
+    "Avoid internal CRM terms in external messages.",
+    "Route uncertain or sensitive cases to a human reviewer."
+  ],
+  "bad_phrases": [
+    "last chance",
+    "only today",
+    "just following up",
+    "let me know if interested"
+  ],
+  "good_phrases": [
+    "Thanks for the context.",
+    "Here is the link.",
+    "No worries, I will close this out.",
+    "I will have a teammate take a look."
+  ],
+  "word_preferences": {
+    "CRM": "internal system",
+    "opportunity": "conversation",
+    "pipeline": "workflow"
+  },
+  "blocked_terms": [
+    "smart view",
+    "api key",
+    "database url",
+    "internal token"
+  ]
+}

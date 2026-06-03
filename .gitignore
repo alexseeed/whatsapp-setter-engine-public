@@ -1,0 +1,16 @@
+.venv/
+*.egg-info/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+.env
+.env.backup
+Keys.txt
+keys.txt
+db_data/
+db_persist/
+output/
+$tmp_home/

@@ -1,0 +1,14 @@
+[
+  {
+    "key": "demo_pipeline_improvement",
+    "title": "Demo Pipeline Improvement",
+    "summary": "Fictional example showing how reply handling, policy checks, and human handoff can work together.",
+    "url": "https://example.com/case-studies/demo-pipeline",
+    "niche": "demo",
+    "service_line": "outreach operations",
+    "metrics": {
+      "calls_per_week": "demo value",
+      "core_outcome": "clearer operational workflow"
+    }
+  }
+]

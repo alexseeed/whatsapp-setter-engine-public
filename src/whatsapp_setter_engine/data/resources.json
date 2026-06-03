@@ -1,0 +1,18 @@
+[
+  {
+    "key": "demo_outreach_guide",
+    "kind": "doc",
+    "title": "Demo Outreach Guide",
+    "url": "https://example.com/resources/outreach-guide",
+    "summary": "Fictional resource used to demonstrate safe resource lookup behavior.",
+    "tags": ["demo", "outreach", "resource"]
+  },
+  {
+    "key": "demo_booking_page",
+    "kind": "booking",
+    "title": "Demo Booking Page",
+    "url": "https://calendly.com/example/demo-call",
+    "summary": "Fictional booking link for local development.",
+    "tags": ["demo", "booking"]
+  }
+]
